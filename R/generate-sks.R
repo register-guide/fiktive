@@ -205,7 +205,7 @@ typed_noise <- function(type, n, role = NULL, name = NULL, code_system = NULL, c
       )
     )
   }
-  if (name %in% c("value", "unit", "referenceinterval_lowerlimit", "referenceinterval_upperlimit")) {
+  if (name %in% c("value", "samplevalue", "unit", "referenceinterval_lowerlimit", "referenceinterval_upperlimit")) {
     return(labterm_analyte_noise(name, n, analysiscode))
   }
   if (as.character(code_system %||% "") %in% c("icd10", "icd10_sks", "icd8", "sks", "kont_type")) {

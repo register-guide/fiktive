@@ -258,6 +258,8 @@ derived_column <- function(id, rows, schema = NULL) {
     cpr_fader = if ("cpr_fader" %in% names(rows)) rows$cpr_fader else NULL,
     # Lab_dm_forsker: join_keys patient_cpr ← pop pnr (map carefully).
     patient_cpr = rows$pnr,
+    # laboratorieproevesvar (lab_dm_forsker's successor): join_keys cprnummer.
+    cprnummer = rows$pnr,
     # LABKA: join_keys is cpr ← pop pnr (map carefully, same pattern as the
     # three cases above -- labka's own column is just named `cpr`, not `pnr`).
     cpr = rows$pnr,

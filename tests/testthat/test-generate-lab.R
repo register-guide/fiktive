@@ -211,3 +211,46 @@ test_that("NORIP-sourced analyte ranges are tagged and match the cited Table I v
   expect_equal(ranges$NPU01536$source, "clinical") # Chloride -- not one of NORIP's 25
   expect_equal(ranges$NPU28309$source, "clinical") # Haemoglobin -- separate NORIP haematology paper, not drawn on here
 })
+
+test_that("laboratorieproevesvar is lab_dm_forsker under its new column names", {
+  # The table Sundhedsdatastyrelsen has delivered since October 2025:
+  # patient_cpr is cprnummer, value is samplevalue, rekvirent_idtype is
+  # rekvirent_id_type. Same generator, so the same checks hold.
+  expect_true("laboratorieproevesvar" %in% fiktive:::.IMPLEMENTED_EVENTS)
+  path <- testthat::test_path("fixtures", "labterm", "npu-codes-analytes.csv")
+  if (exists(".fiktive_labterm_cache", envir = asNamespace("fiktive"), inherits = FALSE)) {
+    env <- get(".fiktive_labterm_cache", envir = asNamespace("fiktive"))
+    env$catalogue <- NULL
+  }
+  withr::with_options(list(fiktive.labterm = path, fiktive.labterm_disable = NULL), {
+    schema <- fixture_schema()
+    pop <- tiny_pop(schema, n = 60L, seed = 94)
+    a <- generate_register("laboratorieproevesvar", pop, schema, lab_from, lab_to, seed = 94)
+    b <- generate_register("laboratorieproevesvar", pop, schema, lab_from, lab_to, seed = 94)
+    expect_equal(a, b)
+    expect_true(nrow(a) > 0L)
+    expect_true(all(names(a) %in% schema_names(schema, "laboratorieproevesvar")))
+    expect_false(any(c("pnr", "patient_cpr", "value", "rekvirent_idtype") %in% names(a)))
+    # join_keys: cprnummer is the population's pnr.
+    expect_true(all(a$cprnummer %in% pop$pnr))
+    expect_true(all(a$samplingdate >= lab_from & a$samplingdate <= lab_to))
+    birth <- pop$foed_dag[match(a$cprnummer, pop$pnr)]
+    expect_true(all(a$samplingdate >= birth))
+    # samplevalue gets the analyte's own range, as value does in lab_dm_forsker.
+    ranges <- fiktive:::.LABTERM_ANALYTE_RANGES
+    expect_true(all(a$analysiscode %in% names(ranges)))
+    for (code in unique(a$analysiscode)) {
+      rows <- a[a$analysiscode == code, ]
+      r <- ranges[[code]]
+      v <- as.numeric(rows$samplevalue)
+      expect_true(all(v >= r$draw[[1]] & v <= r$draw[[2]]))
+      expect_true(all(rows$unit == r$unit))
+    }
+    early <- generate_register(
+      "laboratorieproevesvar", pop, schema,
+      as.Date("2000-01-01"), as.Date("2005-12-31"),
+      seed = 94
+    )
+    expect_equal(nrow(early), 0L)
+  })
+})

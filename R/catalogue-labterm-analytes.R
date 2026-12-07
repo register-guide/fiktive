@@ -103,7 +103,9 @@ labterm_analyte_noise <- function(name, n, analysiscode) {
     fmt <- paste0("%.", r$digits, "f")
     out[[i]] <- switch(
       name,
-      value = sprintf(fmt, stats::runif(1L, r$draw[[1]], r$draw[[2]])),
+      # laboratorieproevesvar calls the result column samplevalue.
+      value = ,
+      samplevalue = sprintf(fmt, stats::runif(1L, r$draw[[1]], r$draw[[2]])),
       unit = r$unit,
       referenceinterval_lowerlimit = sprintf(fmt, r$ref[[1]]),
       referenceinterval_upperlimit = sprintf(fmt, r$ref[[2]])

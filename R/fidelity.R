@@ -8,7 +8,7 @@
 
 # Column ids filled by derived_column() — stay COMPLETE under fidelity.
 .FIKTIVE_DERIVED_IDS <- c(
-  "pnr", "k_cprnr", "cpr_barn", "patient_cpr", "samplingdate", "foedselsdato",
+  "pnr", "k_cprnr", "cpr_barn", "patient_cpr", "cprnummer", "samplingdate", "foedselsdato",
   "foedselsaar", "familie_id", "koen", "foed_dag", "referencetid", "year",
   "alder", "alder_ult_ink", "alder_haend", "aldr", "v_alder", "v_diagnosealder",
   "v_diagaar", "v_diagmd", "fdato", "d_fdsdato", "d_diagnosedato", "d_statdato",

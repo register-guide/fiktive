@@ -1,0 +1,83 @@
+# TEST DOUBLE only - laboratorieproevesvar, the table Sundhedsdatastyrelsen
+# has delivered since October 2025 in place of lab_dm_forsker. Columns and
+# types from registers-guide laboratorieproevesvar.yaml (PR #258): the
+# lab_dm_forsker double with cprnummer, samplevalue and rekvirent_id_type
+# renamed, plus labinternalproduction_id.
+id: laboratorieproevesvar
+name: "Laboratoriedatabasen (test double)"
+scope: sds
+reference_timing: event
+one_row_per: event_from_person
+coverage: {from: 2008, to: 2025}
+join_keys: [cprnummer]
+relationships:
+  - to: bef
+    key: cprnummer
+    to_key: pnr
+    cardinality: many_to_one
+columns:
+  - id: cprnummer
+    name: cprnummer
+    type: character
+    role: join_key
+    key: true
+  - id: samplingdate
+    name: samplingdate
+    type: date
+    role: date
+    key: true
+  - id: samplingtime
+    name: samplingtime
+    type: character
+    role: value
+  - id: analysiscode
+    name: analysiscode
+    type: character
+    role: code
+    key: true
+  - id: samplevalue
+    name: samplevalue
+    type: character
+    role: value
+    key: true
+  - id: unit
+    name: unit
+    type: character
+    role: code
+    key: true
+  - id: resulttype
+    name: resulttype
+    type: character
+    role: code
+  - id: laboratorium_idcode
+    name: laboratorium_idcode
+    type: character
+    role: code
+  - id: referenceinterval_lowerlimit
+    name: referenceinterval_lowerlimit
+    type: character
+    role: value
+  - id: referenceinterval_upperlimit
+    name: referenceinterval_upperlimit
+    type: character
+    role: value
+  - id: resultvalidation
+    name: resultvalidation
+    type: character
+    role: code
+  - id: rekvirent_id
+    name: rekvirent_id
+    type: character
+    role: code
+  - id: rekvirent_id_type
+    name: rekvirent_id_type
+    type: character
+    role: code
+  - id: operator
+    name: operator
+    type: character
+    role: code
+  - id: labinternalproduction_id
+    name: labinternalproduction_id
+    type: character
+    role: identifier

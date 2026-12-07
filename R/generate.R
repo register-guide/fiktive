@@ -11,7 +11,8 @@
 
 .IMPLEMENTED_SNAPSHOT <- c("bef", "udda", "akm")
 .IMPLEMENTED_EVENTS <- c(
-  "dod", "lmdb", "vnds", "cancer", "mfr", "lab_dm_forsker", "labka",
+  "dod", "lmdb", "vnds", "cancer", "mfr", "lab_dm_forsker", "laboratorieproevesvar",
+  "labka",
   "dodsaars", "dodsaasg", "dodsaarsager",
   "sysi", "sssy",
   "vnds_hist", "vnds_ind", "vnds_ud",
@@ -517,8 +518,10 @@ event_counts <- function(register_id, n, years = rep(1, n)) {
     # Live births (Levendefoedte) per person; empty tables remain valid.
     return(stats::rpois(n, 0.4))
   }
-  if (identical(register_id, "lab_dm_forsker")) {
+  if (register_id %in% c("lab_dm_forsker", "laboratorieproevesvar")) {
     # Lab results per person; empty tables remain valid.
+    # laboratorieproevesvar is the table SDS has delivered since October 2025
+    # in place of lab_dm_forsker, so it gets the same rate.
     return(stats::rpois(n, 2.0))
   }
   if (identical(register_id, "labka")) {

@@ -4,6 +4,14 @@ fiktive has not been released yet (no version bump past this placeholder,
 no tag). This first entry describes what the package can do as of now,
 rather than a commit-by-commit history.
 
+## Laboratory results: laboratorieproevesvar
+
+* `laboratorieproevesvar`, the laboratory table Sundhedsdatastyrelsen has
+  delivered since October 2025 in place of `lab_dm_forsker`, now generates.
+  It uses the `lab_dm_forsker` generator (2.0 results per person, NPU codes,
+  per-analyte ranges) under the new column names: `cprnummer`, `samplevalue`
+  and `rekvirent_id_type`.
+
 ## LMDB and LPR: events per person-year
 
 * Breaking: `lmdb` now gives each person about 10 prescriptions per year in
