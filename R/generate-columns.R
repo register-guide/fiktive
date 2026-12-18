@@ -293,7 +293,13 @@ derived_column <- function(id, rows, schema = NULL) {
     # uncited/plausible-tier, so combining two of those independently
     # would otherwise let clinically-absurd bmi values slip through
     # (a random low height paired with a random high weight).
-    vaegt = round(rows$bmi * (rows$stahqjde / 100)^2, 1),
+    # boernemaaling also has a vaegt (grams), with no stahqjde beside it;
+    # generate_boernemaaling() sets it, so it is drawn as noise here.
+    vaegt = if (all(c("bmi", "stahqjde") %in% names(rows))) {
+      round(rows$bmi * (rows$stahqjde / 100)^2, 1)
+    } else {
+      NULL
+    },
     foed_dag = rows$foed_dag,
     referencetid = rows$referencetid,
     year = as.integer(lubridate::year(when)),
