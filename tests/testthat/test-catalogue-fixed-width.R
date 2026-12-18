@@ -87,3 +87,13 @@ test_that("a fixed_width code system with no file configured is a SCHEMA GAP nam
   expect_match(err$message, "^SCHEMA GAP:")
   expect_match(err$message, "fiktive.fetch_icd8")
 })
+
+test_that("a contact admitted in 1993 and discharged in 1994 takes its codes by discharge date", {
+  # Sundhedsdatastyrelsen's LPR documentation describes the change to ICD-10
+  # by discharge date, so a stay over the new year is coded in ICD-10.
+  parent <- tibble::tibble(
+    d_inddto = as.Date(c("1993-12-20", "1993-06-01")),
+    d_uddto = as.Date(c("1994-01-05", NA))
+  )
+  expect_equal(fiktive:::parent_event_when(parent), as.Date(c("1994-01-05", "1993-06-01")))
+})

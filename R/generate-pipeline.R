@@ -133,6 +133,13 @@ generate_expand_from_parent <- function(population, schema, spec, from, to, seed
 }
 
 parent_event_when <- function(parent_tbl) {
+  # LPR2: the discharge date, since Sundhedsdatastyrelsen's documentation
+  # describes the change from ICD-8 to ICD-10 by discharge date (a stay from
+  # December 1993 to January 1994 is coded in ICD-10). The admission date
+  # where no discharge date is given.
+  if ("d_uddto" %in% names(parent_tbl) && "d_inddto" %in% names(parent_tbl)) {
+    return(dplyr::coalesce(parent_tbl$d_uddto, parent_tbl$d_inddto))
+  }
   if ("d_inddto" %in% names(parent_tbl)) {
     return(parent_tbl$d_inddto)
   }
