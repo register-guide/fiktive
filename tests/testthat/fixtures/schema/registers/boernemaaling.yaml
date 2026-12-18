@@ -1,0 +1,501 @@
+# boernemaaling - the main table of the Danish National Child Health Register
+# (Den Nationale Børnedatabase, BDB). Held by Sundhedsdatastyrelsen, not DST;
+# a project reaches it through Forskerservice.
+#
+# The register was set up on 1 April 2009, and municipalities have had to
+# report to it since December 2011 (esundhed.dk, "Kort om registeret"). In
+# February 2026 Sundhedsdatastyrelsen replaced it with a new data model: every
+# table and variable was renamed, and the three old tables (amning, rygning,
+# maalinger) were merged into this one ("Børnedatabasen (BDB) er nu
+# tilgængelig i en ny og opdateret version", Forskerservice, 5 Feb 2026).
+#
+# Every column comes from Sundhedsdatastyrelsen's order sheet (Bestillingsark -
+# Forskermaskinen.xlsx, last modified 11 Dec 2026, sheet BDB), read on
+# 2026-12-18. The sheet lists 40 columns for boernemaaling, all valid
+# "2009 -", and marks 31 as orderable. Only those 31 are here. The other nine
+# (residence municipality at three dates, organisational region, provider
+# number and its region, two audit columns) cannot be ordered. The sheet gives
+# no formats, so every type is a reading of the description.
+#
+# The same sheet lists the lookup table dimboernemaalingegenskaber, with the
+# labels for school stage, weight category and smoke exposure, and the three
+# old tables. Neither is in this schema.
+
+id: boernemaaling
+name: "Den Nationale Børnedatabase - Boernemaaling"
+scope: sds
+reference_timing: event
+one_row_per: event_from_person
+holds: "Children's height and weight from school health examinations, plus breastfeeding and smoke exposure"
+description: >-
+  One row per child per measurement date, from the preventive health
+  examinations that health visitors, nurses and doctors carry out from a few
+  days after birth until age 18. Holds height, weight, BMI and a weight
+  category, the school stage at measurement, the duration of full
+  breastfeeding and exposure to tobacco smoke at home. Deliveries made before
+  February 2026 come as three tables with other column names: measurements
+  are in `maalinger` (for example `vaegt_gram`, `hoejde_cm`, and
+  `skolegruppekode` for indskoling/udskoling/other).
+source_url: https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/boernedatabasen/
+often_used: [maaling_dato, hoejde, vaegt]
+# From: the order sheet gives "2009 -" for every column and leaves the end
+# open. To: the year the order sheet was read, not an end date.
+coverage: {from: 2009, to: 2026}
+
+join_keys: [cprnummer_encrypted]
+
+relationships:
+  - to: bef
+    key: cprnummer_encrypted
+    to_key: pnr
+    cardinality: many_to_one
+
+columns:
+  - id: cprnummer_encrypted
+    name: cprnummer_encrypted
+    label: {da: null, en: "Personal identifier"}
+    type: character
+    role: join_key
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The child's CPR number, under this name in the order sheet for
+      Sundhedsdatastyrelsen's own research machine; a delivery elsewhere may
+      name it differently, so check with colnames(). The sheet says it can be
+      a replacement CPR number (erstatnings-CPR) as well as a real one.
+      Rename it to `pnr` before joining to DST's registers.
+  - id: koen
+    name: koen
+    label: {da: null, en: "Sex"}
+    type: character
+    role: code
+    code_system: mfr_koen
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The child's current sex as a letter (M, K or Ukendt), also on older
+      rows. Not DST's numeric `koen` (1/2).
+  - id: foedselsdato
+    name: foedselsdato
+    label: {da: null, en: "Date of birth"}
+    type: date
+    role: date
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The child's current date of birth, also on older rows.
+  - id: foedselsaargang
+    name: foedselsaargang
+    label: {da: null, en: "Birth year"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: alder_maaned
+    name: alder_maaned
+    label: {da: null, en: "Age in months at measurement"}
+    type: integer
+    role: value
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      Age on `maaling_dato`. `skolefase` is computed from this age, not from
+      the child's school grade.
+  - id: alder_aar
+    name: alder_aar
+    label: {da: null, en: "Age in years at measurement"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: bopael_region_foedsel
+    name: bopael_region_foedsel
+    label: {da: null, en: "Region of residence at birth"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The order sheet does not give the code list, so check the values with
+      count() before labelling them. Can be missing when the CPR office does
+      not know where the child lived at birth.
+  - id: bopael_region_amningslut
+    name: bopael_region_amningslut
+    label: {da: null, en: "Region of residence when full breastfeeding ended"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The order sheet does not give the code list, so check the values with
+      count() before labelling them.
+  - id: bopael_region_maaling
+    name: bopael_region_maaling
+    label: {da: null, en: "Region of residence at measurement"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The order sheet does not give the code list, so check the values with
+      count() before labelling them.
+  - id: amningslut_dato
+    name: amningslut_dato
+    label: {da: null, en: "End of full breastfeeding"}
+    type: date
+    role: date
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      One value per child, with no history. Unknown is 9999-12-31, not NA.
+      Dates more than 12 months after birth, or before birth, are set to
+      unknown, because Sundhedsstyrelsen judged longer full breastfeeding
+      unrealistic. Filter out 9999-12-31 before computing durations.
+  - id: amning_antaldage
+    name: amning_antaldage
+    label: {da: null, en: "Days of full breastfeeding"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      Days from birth to `amningslut_dato`, at most 12 months.
+  - id: passivrygning
+    name: passivrygning
+    label: {da: null, en: "Exposure to tobacco smoke at home"}
+    type: integer
+    role: code
+    code_system: bdb_passivrygning
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: maaling_dato
+    name: maaling_dato
+    label: {da: null, en: "Measurement date"}
+    type: date
+    role: date
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The date height and weight were measured. Together with the CPR number
+      it identifies a row.
+  - id: hoejde
+    name: hoejde
+    label: {da: null, en: "Height (cm)"}
+    type: numeric
+    role: value
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      Before school age, the health visitor may report only height or only
+      weight, so 0 occurs and means not measured. Sundhedsdatastyrelsen
+      removes rows where age, height and weight together look unrealistic,
+      using fixed limits per age group (for 5-8 years: 65-170 cm and 10-100
+      kg).
+  - id: vaegt
+    name: vaegt
+    label: {da: null, en: "Weight (grams)"}
+    type: integer
+    role: value
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      In grams, not kilograms. Before school age, 0 occurs and means not
+      measured; see `hoejde`.
+  - id: bmi
+    name: bmi
+    label: {da: null, en: "BMI"}
+    type: numeric
+    role: value
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: vaegtkategori
+    name: vaegtkategori
+    label: {da: null, en: "Weight category"}
+    type: integer
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      Computed by Sundhedsdatastyrelsen from BMI against Sundhedsstyrelsen's
+      2014 reference curves for children (3rd percentile, IOTF-25 and
+      IOTF-30): underweight, normal weight, moderate overweight or severe
+      overweight. Only for children aged 5 or older, and not when height or
+      weight look unrealistic. The codes are in the lookup table
+      `dimboernemaalingegenskaber`, which the order sheet lists without its
+      values.
+  - id: flag_undervaegt
+    name: flag_undervaegt
+    label: {da: null, en: "Underweight flag"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      Whether `vaegtkategori` is underweight on this measurement. The order
+      sheet does not give the values; check them with count().
+  - id: flag_normalvaegt
+    name: flag_normalvaegt
+    label: {da: null, en: "Normal weight flag"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: flag_moderatovervaegt
+    name: flag_moderatovervaegt
+    label: {da: null, en: "Moderate overweight flag"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: flag_svaerovervaegt
+    name: flag_svaerovervaegt
+    label: {da: null, en: "Severe overweight flag"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: uddannelsesinstitution_kode
+    name: uddannelsesinstitution_kode
+    label: {da: null, en: "School code"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The school as reported, valid between
+      `uddannelsesinstitution_gyldigfra` and
+      `uddannelsesinstitution_gyldigtil`.
+  - id: uddannelsesinstitution_navn
+    name: uddannelsesinstitution_navn
+    label: {da: null, en: "School name"}
+    type: character
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: uddannelsesinstitution_type
+    name: uddannelsesinstitution_type
+    label: {da: null, en: "School type"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: uddannelsesinstitution_gyldigfra
+    name: uddannelsesinstitution_gyldigfra
+    label: {da: null, en: "School code valid from"}
+    type: date
+    role: date
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: uddannelsesinstitution_gyldigtil
+    name: uddannelsesinstitution_gyldigtil
+    label: {da: null, en: "School code valid to"}
+    type: date
+    role: date
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: skolefase
+    name: skolefase
+    label: {da: null, en: "School stage"}
+    type: integer
+    role: code
+    key: true
+    code_system: bdb_skolefase
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      Computed from age at measurement, not from the child's grade: 1 from 60
+      to under 120 months, 2 from 120 to under 156, 3 from 156 to under 198.
+      0 marks a row that is not a school measurement, such as a breastfeeding
+      or smoke-exposure record for a small child. A child can have more than
+      one measurement in the same stage.
+  - id: flag_indskoling
+    name: flag_indskoling
+    label: {da: null, en: "Indskoling flag"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: flag_mellemtrin
+    name: flag_mellemtrin
+    label: {da: null, en: "Mellemtrin flag"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: flag_udskoling
+    name: flag_udskoling
+    label: {da: null, en: "Udskoling flag"}
+    type: integer
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+  - id: sorkode
+    name: sorkode
+    label: {da: null, en: "Reporting unit (SOR code)"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-18
+      verified_against: "Bestillingsark - Forskermaskinen, sheet BDB, table boernemaaling"
+      type_inferred: true
+    reader_note: >-
+      The unit's code in the Sundhedsvæsenets Organisationsregister (SOR).

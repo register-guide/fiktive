@@ -120,6 +120,9 @@ dispatch_generate_register <- function(register, spec, population, schema, from,
     if (identical(register, "smr")) {
       return(generate_smr(population, schema, spec, from, to, seed))
     }
+    if (identical(register, "boernemaaling")) {
+      return(generate_boernemaaling(population, schema, spec, from, to, seed))
+    }
     if (register %in% .IMPLEMENTED_EVENTS) {
       return(generate_events(population, schema, spec, from, to, seed))
     }

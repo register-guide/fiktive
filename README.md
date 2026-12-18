@@ -104,6 +104,7 @@ A few common ones to get started:
 | id | What it is |
 |---|---|
 | `bef` | Population register: who's alive, where they live, marital status |
+| `boernemaaling` | Den Nationale Børnedatabase (child health register) | event_from_person | Held by Sundhedsdatastyrelsen. One school measurement per child per school stage, from April 2009. Person key `cprnummer_encrypted`, mapped to `pnr`; height and weight drawn evenly inside the register's own limits for the child's age, with stage, age and BMI computed from them; weight category NA (codes not published) |
 | `lmdb` | Prescriptions dispensed at pharmacies |
 | `lpr_adm` / `lpr_diag` | Hospital contacts and their diagnoses (see [below](#hospital-data-needs-two-tables)) |
 | `dod` | Deaths |

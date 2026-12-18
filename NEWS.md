@@ -4,6 +4,19 @@ fiktive has not been released yet (no version bump past this placeholder,
 no tag). This first entry describes what the package can do as of now,
 rather than a commit-by-commit history.
 
+## Child health: boernemaaling
+
+* `boernemaaling`, the main table of Sundhedsdatastyrelsen's Danish National
+  Child Health Register (Børnedatabasen) in its February 2026 data model, now
+  generates. One school measurement per child per school stage (88% of
+  children in indskoling, 65% in mellemtrin and udskoling), from April 2009.
+  Height and weight are drawn evenly inside the register's own plausibility
+  limits for the child's age, so they are structurally valid but not
+  realistic growth. School stage, age, BMI and the stage flags are computed
+  from them. Weight category is NA, because its codes are not published.
+* `vaegt` is only derived from `bmi` and `stahqjde` when the register has
+  both (DCH). Existing seeds give the same data as before.
+
 ## Laboratory results: laboratorieproevesvar
 
 * `laboratorieproevesvar`, the laboratory table Sundhedsdatastyrelsen has

@@ -1,0 +1,22 @@
+id: bdb_passivrygning
+name: "Passiv rygning (Børnedatabasen)"
+description: >-
+  Whether a child is exposed to tobacco smoke at home, as recorded in the
+  Danish National Child Health Register.
+source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+source_name: "Sundhedsdatastyrelsen: Bestillingsark - Forskermaskinen, sheet BDB"
+enumerated: true
+values_complete: true
+labels_complete: true
+lookup:
+  0: {da: "Ukendt/Missing", en: "Unknown or missing"}
+  1: {da: "Ja", en: "Yes"}
+  2: {da: "Nej", en: "No"}
+  3: {da: "Vil ikke oplyse", en: "Declined to answer"}
+provenance:
+  source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+  source_type: sds_documentation
+  verified_on: 2026-12-18
+  verified_against: >-
+    Sheet BDB, column passivrygning_navn of dimboernemaalingegenskaber:
+    "0 = Ukendt/Missing, 1 = Ja, 2 = Nej, 3 = Vil ikke oplyse".

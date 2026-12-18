@@ -1,0 +1,28 @@
+id: bdb_skolefase
+name: "Skolefase (Børnedatabasen)"
+description: >-
+  The school stage a child is in at a height and weight measurement in the
+  Danish National Child Health Register. Sundhedsdatastyrelsen computes it
+  from the child's age on the measurement date, not from the grade the child
+  is in: indskoling from 60 to under 120 months, mellemtrin from 120 to under
+  156, udskoling from 156 to under 198. Code 0 marks a row that is not a
+  school measurement, such as a breastfeeding or smoke-exposure record for a
+  small child.
+source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+source_name: "Sundhedsdatastyrelsen: Bestillingsark - Forskermaskinen, sheet BDB"
+enumerated: true
+values_complete: true
+labels_complete: true
+lookup:
+  0: {da: "Ukendt", en: "Unknown (not a school measurement)"}
+  1: {da: "Indskoling", en: "Indskoling (grades 1-3)"}
+  2: {da: "Mellemtrin", en: "Mellemtrin (grades 4-7)"}
+  3: {da: "Udskoling", en: "Udskoling (grades 8-9)"}
+provenance:
+  source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Forskermaskinen.xlsx
+  source_type: sds_documentation
+  verified_on: 2026-12-18
+  verified_against: >-
+    Sheet BDB, column skolefase of boernemaaling and of
+    dimboernemaalingegenskaber: "0=Ukendt, 1=Indskoling, 2=mellemtrin,
+    3=udskoling". The grade ranges in the English labels are the sheet's own.
