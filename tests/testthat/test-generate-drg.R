@@ -29,3 +29,14 @@ test_that("drg_kontakter points to drg_sghforlob courses made with the same seed
   m <- match(contacts$drgsghforlob_id, courses$id)
   expect_equal(contacts$pnr, courses$pnr[m])
 })
+
+test_that("drg_kontakter carries its course's aktivitetsaar", {
+  # The guide partitions both tables by aktivitetsaar (year=YYYY) and joins
+  # contacts to courses within one year, so the contact needs the course's year.
+  schema <- fixture_schema()
+  pop <- tiny_pop(schema, n = 80L, seed = 93)
+  courses <- suppressWarnings(generate_register("drg_sghforlob", pop, schema, drg_window[1], drg_window[2], seed = 93))
+  contacts <- suppressWarnings(generate_register("drg_kontakter", pop, schema, drg_window[1], drg_window[2], seed = 93))
+  m <- match(contacts$drgsghforlob_id, courses$id)
+  expect_equal(contacts$aktivitetsaar, courses$aktivitetsaar[m])
+})

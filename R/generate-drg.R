@@ -128,6 +128,9 @@ generate_drg_contacts <- function(population, schema, spec, from, to, seed) {
     set("id", sprintf("K%09d", seq_along(of)))
     set("drgsghforlob_id", courses$id[of])
     set("pnr", rows$pnr)
+    # The course's activity year, so a contact sits in the same yearly file
+    # (year=YYYY) as its course and the two can be joined within a year.
+    set("aktivitetsaar", courses$aktivitetsaar[of])
     tbl
   })
 }
