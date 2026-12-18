@@ -218,7 +218,7 @@ github_get <- function(url) {
       quiet = TRUE,
       mode = "wb",
       headers = c(
-        "User-Agent" = "fiktive (https://github.com/sara-schwartz/fiktive)",
+        "User-Agent" = "fiktive (https://github.com/register-guide/fiktive)",
         "Accept" = "application/vnd.github+json"
       )
     ),
@@ -238,7 +238,7 @@ download_binary <- function(url, destfile) {
       quiet = TRUE,
       mode = "wb",
       headers = c(
-        "User-Agent" = "fiktive (https://github.com/sara-schwartz/fiktive)"
+        "User-Agent" = "fiktive (https://github.com/register-guide/fiktive)"
       )
     ),
     error = function(e) 1L
@@ -315,7 +315,7 @@ fetch_schema_by_contents <- function(sha) {
         destfile = file.path(dest_dir, fname),
         quiet = TRUE,
         mode = "wb",
-        headers = c("User-Agent" = "fiktive (https://github.com/sara-schwartz/fiktive)")
+        headers = c("User-Agent" = "fiktive (https://github.com/register-guide/fiktive)")
       )
     })
   }

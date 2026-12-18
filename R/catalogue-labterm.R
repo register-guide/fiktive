@@ -176,7 +176,7 @@ fetch_labterm_url <- function(url, cache_dir = NULL) {
       destfile = dest,
       quiet = TRUE,
       mode = "wb",
-      headers = c("User-Agent" = "fiktive (https://github.com/sara-schwartz/fiktive)")
+      headers = c("User-Agent" = "fiktive (https://github.com/register-guide/fiktive)")
     ),
     error = function(e) 1L
   )

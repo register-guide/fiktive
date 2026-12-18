@@ -135,7 +135,7 @@ fetch_csv_cs_url <- function(url, cache_dir) {
       destfile = dest,
       quiet = TRUE,
       mode = "wb",
-      headers = c("User-Agent" = "fiktive (https://github.com/sara-schwartz/fiktive)")
+      headers = c("User-Agent" = "fiktive (https://github.com/register-guide/fiktive)")
     ),
     error = function(e) 1L
   )
